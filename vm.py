@@ -48,6 +48,7 @@ class Booleen:
         if not isinstance(self.valeur, bool):
             raise TypeError("Un booléen est attendu.")
 
+
 # print(Booleen(True).valeur)
 
 
@@ -86,9 +87,9 @@ class Instruction:
             else:
                 self.operande = None
 
+
 # print(Instruction(CodeOperation.CHARGER_CONSTANTE, 0).operande)  # additionne 0
 # print(Instruction(CodeOperation.ADDITION).operande)
-
 
 
 # instructions = la liste qui contient toutes les lignes du programme.
@@ -144,7 +145,7 @@ class MachineVirtuelle:
                 # On recupère l'index de la constante
                 # on vérifie qu'il existe (index + 1 parce que ça commence à zéro en python)
                 # on récupère et on empile la constante
-                
+
                 constantes = self.programme.constantes
                 index = instruction.operande
 
@@ -210,10 +211,10 @@ class MachineVirtuelle:
                 # On compare n'importe quelles valeurs,
                 # on verifie que droite et gauche sont de memes types et ont la meme valeur,
                 # on empile que des booleens
-               
+
                 droite = self.depiler()
                 gauche = self.depiler()
-                
+
                 if type(gauche) == type(droite):
                     if gauche.valeur == droite.valeur:
                         self.empiler(Booleen(True))
@@ -227,9 +228,9 @@ class MachineVirtuelle:
                 # Ici, le NON utilise une seule valeur
                 # on verifie que la valeur_bool stocké est de type bool
                 # on empile son inverse
-                
+
                 valeur_bool = self.depiler()
-                
+
                 if isinstance(valeur_bool, Booleen):
                     if valeur_bool.valeur == False:
                         self.empiler(Booleen(True))
@@ -308,13 +309,13 @@ def creer_exemple() -> tuple[Programme, Programme, Programme]:
 if __name__ == "__main__":
     # 1. On crée le programme d'exemple
     programme_1, programme_2, programme_3 = creer_exemple()
-    
+
     # 2. On donne le programme à la machine
     machine_1 = MachineVirtuelle(programme=programme_1)
     # 3. On exécute
     resultat_1 = machine_1.executer()
     # 4. on affiche le résultat
-    print(f"Le résultat du Calcul : `(2 + 3) * 4 est : {resultat_1}")
+    print(f"Le résultat du Calcul : (2 + 3) * 4 est : {resultat_1}")
 
     machine_2 = MachineVirtuelle(programme=programme_2)
     resultat_2 = machine_2.executer()
