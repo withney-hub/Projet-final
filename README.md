@@ -27,5 +27,4 @@ Python 3.12 ou plus récent (syntaxe `type Valeur = ...`). Aucune dépendance ex
 
 ## Auteurs
 
-AMON Withney
-AZANKPO Francis
+AMON Withney - AZANKPO Francis
