@@ -8,9 +8,8 @@ class Nombre:
     valeur: float
 
     def __post_init__(self) -> None:
-        # si c'est de type int ou float mais pas bool'
-        # convertir en float
-        # pour une autre valeur : erreur
+        # int ou float accepté, mais pas bool
+        # si un autre type : lever une erreur
         if isinstance(self.valeur, (int, float)) and not isinstance(self.valeur, bool):
             self.valeur = float(self.valeur)  # on convertit
         else:
@@ -29,8 +28,7 @@ class Texte:
     valeur: str
 
     def __post_init__(self) -> None:
-        # si ce n'est pas de type str
-        # lever erreur
+        # si ce n'est pas de type str : lever erreur
         if not isinstance(self.valeur, str):
             raise TypeError("Un texte est attendu.")
 
@@ -50,14 +48,11 @@ class Booleen:
         if not isinstance(self.valeur, bool):
             raise TypeError("Un booléen est attendu.")
 
-
 # print(Booleen(True).valeur)
 
 
-type Valeur = Nombre | Texte | Booleen
-
-
 # les types que Valeur peut prendre
+type Valeur = Nombre | Texte | Booleen
 
 
 ## 2. Les codes d'opération : les différentes opérations qu'on peut faire
@@ -79,7 +74,7 @@ class Instruction:
     operande: int | None = None
 
     def __post_init__(self) -> None:
-        ## si cette instruction est de type “charger une constante” : on veut un entier positif
+        # si cette instruction est de type “charger une constante” : on veut recevoir un entier positif
         if self.code == CodeOperation.CHARGER_CONSTANTE:
             if not isinstance(self.operande, int) or self.operande < 0:
                 raise ValueError("Opérande invalide.")
@@ -91,13 +86,13 @@ class Instruction:
             else:
                 self.operande = None
 
-
 # print(Instruction(CodeOperation.CHARGER_CONSTANTE, 0).operande)  # additionne 0
 # print(Instruction(CodeOperation.ADDITION).operande)
 
 
+
 # instructions = la liste qui contient toutes les lignes du programme.
-# Instruction = une ligne
+# Instruction = une ligne du programme
 @dataclass
 class Programme:
     instructions: list[Instruction]
@@ -119,8 +114,8 @@ class Programme:
         self.constantes = self.constantes.copy()
 
 
-# C'est elle qui prend les instructions (le programme)
-# et qui les transforme en actions concrètes (les calculs)
+# MachineVirtuelle : C'est elle qui prend les instructions (le programme)
+#                    et qui les transforme en actions concrètes (les calculs)
 # default_factory : crée une nouvelle liste vide pour chaque machine
 @dataclass
 class MachineVirtuelle:
@@ -128,18 +123,18 @@ class MachineVirtuelle:
     pile_valeurs: list[Valeur] = field(default_factory=list)
     dernier_resultat: Valeur | None = None
 
-    # =>ajouter des choses a la pile vide
+    # ajouter une valeur a la fin de la pile
     def empiler(self, valeur: Valeur) -> None:
         self.pile_valeurs.append(valeur)
 
-    # =>rétirer des choses à une pile non vide
+    # retirer et retourner la dernière valeur
     def depiler(self) -> Valeur:
         if len(self.pile_valeurs) == 0:
             raise IndexError("Pile de valeurs vide.")
         elif len(self.pile_valeurs) > 0:
             return self.pile_valeurs.pop()
 
-    # =>faire le calcul
+    # executer_instruction: faire le calcul
     # self.programme : contient les instructions et les constantes(valeur = nombre, texte, booleen)
     # Toutes les opérations binaires doivent dépiler dans cet ordre : "droite" puis "gauche"
     def executer_instruction(self, instruction: Instruction) -> None:
@@ -148,8 +143,8 @@ class MachineVirtuelle:
             case CodeOperation.CHARGER_CONSTANTE:
                 # On recupère l'index de la constante
                 # on vérifie qu'il existe (index + 1 parce que ça commence à zéro en python)
-                # on récupère la constante
-                # on empile la constante
+                # on récupère et on empile la constante
+                
                 constantes = self.programme.constantes
                 index = instruction.operande
 
@@ -173,7 +168,7 @@ class MachineVirtuelle:
                         f"Types incompatibles pour {instruction.code.name}."
                     )
             case CodeOperation.SOUSTRACTION:
-                # on soustrait que les nombres
+                # on soustrait que des nombres
 
                 droite = self.depiler()
                 gauche = self.depiler()
@@ -185,7 +180,7 @@ class MachineVirtuelle:
                         f"Types incompatibles pour {instruction.code.name}."
                     )
             case CodeOperation.MULTIPLICATION:
-                # on multiplie que les nombres
+                # on multiplie que des nombres
 
                 droite = self.depiler()
                 gauche = self.depiler()
@@ -196,7 +191,7 @@ class MachineVirtuelle:
                         f"Types incompatibles pour {instruction.code.name}."
                     )
             case CodeOperation.DIVISION:
-                # on divise que les nombres (attention à ZeroDivisionError)
+                # on divise que des nombres (attention à ZeroDivisionError)
 
                 droite = self.depiler()
                 gauche = self.depiler()
@@ -215,8 +210,10 @@ class MachineVirtuelle:
                 # On compare n'importe quelles valeurs,
                 # on verifie que droite et gauche sont de memes types et ont la meme valeur,
                 # on empile que des booleens
+               
                 droite = self.depiler()
                 gauche = self.depiler()
+                
                 if type(gauche) == type(droite):
                     if gauche.valeur == droite.valeur:
                         self.empiler(Booleen(True))
@@ -227,10 +224,12 @@ class MachineVirtuelle:
 
             case CodeOperation.NON:
                 # On accepte uniquement un booleen
-                # Ici, le NON utilise une seule valeur ou operande
-                # on verifie que valeur_bool stocké est bool
+                # Ici, le NON utilise une seule valeur
+                # on verifie que la valeur_bool stocké est de type bool
                 # on empile son inverse
+                
                 valeur_bool = self.depiler()
+                
                 if isinstance(valeur_bool, Booleen):
                     if valeur_bool.valeur == False:
                         self.empiler(Booleen(True))
@@ -242,7 +241,7 @@ class MachineVirtuelle:
                     )
 
             case CodeOperation.RETIRER:
-                # on depile et verifie que valeur_retiree est placé dans 'dernier_resultat"
+                # on depile et verifie que valeur_retiree est placée dans 'dernier_resultat"
                 valeur_retiree = self.depiler()
                 self.dernier_resultat = valeur_retiree
 
@@ -269,7 +268,7 @@ def creer_exemple() -> tuple[Programme, Programme, Programme]:
     ### Calcul : `(2 + 3) * 4`
     constantes_1 = [Nombre(2), Nombre(3), Nombre(4)]
 
-    instructions_1 = [  # on veut une liste
+    instructions_1 = [
         Instruction(CodeOperation.CHARGER_CONSTANTE, 0),
         Instruction(CodeOperation.CHARGER_CONSTANTE, 1),
         Instruction(CodeOperation.ADDITION),
@@ -309,12 +308,12 @@ def creer_exemple() -> tuple[Programme, Programme, Programme]:
 if __name__ == "__main__":
     # 1. On crée le programme d'exemple
     programme_1, programme_2, programme_3 = creer_exemple()
-
-    # 2.On donne le programme à la machine
+    
+    # 2. On donne le programme à la machine
     machine_1 = MachineVirtuelle(programme=programme_1)
     # 3. On exécute
     resultat_1 = machine_1.executer()
-    # on affiche le résultat
+    # 4. on affiche le résultat
     print(f"Le résultat du Calcul : `(2 + 3) * 4 est : {resultat_1}")
 
     machine_2 = MachineVirtuelle(programme=programme_2)
