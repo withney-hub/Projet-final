@@ -77,7 +77,11 @@ class Instruction:
     def __post_init__(self) -> None:
         # si cette instruction est de type “charger une constante” : on veut recevoir un entier positif
         if self.code == CodeOperation.CHARGER_CONSTANTE:
-            if not isinstance(self.operande, int) or self.operande < 0:
+            if (
+                not isinstance(self.operande, int) 
+                or isinstance(self.operande, bool)
+                or self.operande < 0
+            ):
                 raise ValueError("Opérande invalide.")
 
         # sinon (si c'est de type addition, soustraction par exemple...) : l'operande 'doit' être None
