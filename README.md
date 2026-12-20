@@ -25,6 +25,7 @@ Python 3.12 ou plus récent (syntaxe `type Valeur = ...`). Aucune dépendance ex
 | `"Py" + "thon"` | `Texte("Python")` |
 | `NON (2 == 3)` | `Booleen(True)` |
 
-## Auteur(s)
+## Auteurs
 
-AZANKPO Francis and....
+AMON Withney
+AZANKPO Francis
